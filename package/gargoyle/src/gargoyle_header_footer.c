@@ -1032,7 +1032,7 @@ void print_interface_vars(char** ptr_lan_ip, char** ptr_wan_ip, list** ptr_lan_i
 	
 	struct json_object* wirelessstatus = getWirelessStatusDump();
 
-	struct json_object* interfaces_arr;
+	struct json_object* interfaces_arr = NULL;
 	int ifacearrlen = 0;
 	json_object_object_get_ex(ifdump, "interface", &interfaces_arr);
 	if(interfaces_arr != NULL)
@@ -1075,6 +1075,12 @@ void print_interface_vars(char** ptr_lan_ip, char** ptr_wan_ip, list** ptr_lan_i
 	
 	// WIRELESS
 	list* wireless_ifs = initialize_list();
+	// network.wireless is absent without wireless support, so guard against a NULL dump
+	if(!json_object_is_type(wirelessstatus, json_type_object))
+	{
+		json_object_put(wirelessstatus);
+		wirelessstatus = json_object_new_object();
+	}
 	json_object_object_foreach(wirelessstatus, key, val)
 	{
 		struct json_object* interfaceArr = NULL;
