@@ -49,20 +49,6 @@ static ssize_t seek_forward(struct gzip_handle *zh, ssize_t len)
 	return slen;
 }
 
-static void
-seek_sub_file(FILE *fd, const int count)
-{
-	archive_offset += count;
-
-	/* Do not use fseek() on a pipe. It may fail with ESPIPE, leaving the
-	 * stream at an undefined location.
-	 */
-        seek_by_read(fd, count);
-
-	return;
-}
-
-
 /* Extract the data postioned at src_stream to either filesystem, stdout or
  * buffer depending on the value of 'function' which is defined in bbtargz.h
  *

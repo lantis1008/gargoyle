@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=samba
 PKG_VERSION:=3.6.25
-PKG_RELEASE:=14
+PKG_RELEASE:=15
 
 PKG_SOURCE_URL:=https://download.samba.org/pub/samba \
 		https://download.samba.org/pub/samba/stable
@@ -78,6 +78,11 @@ define Package/samba36-server/description
 endef
 
 TARGET_CFLAGS += -DMAX_DEBUG_LEVEL=$(CONFIG_PACKAGE_SAMBA_MAX_DEBUG_LEVEL) -D__location__=\\\"\\\" -ffunction-sections -fdata-sections
+# GCC 14 made implicit function declarations, implicit int, int-conversion and
+# incompatible-pointer-types hard errors. Samba 3.6's configure tests rely on
+# all of them, so many checks (mkdir mode, if_nametoindex, netgrent, ...) give
+# the wrong answer. -fpermissive restores the GCC 13 behaviour for this code.
+TARGET_CFLAGS += -fpermissive
 TARGET_LDFLAGS += -Wl,--gc-sections
 
 CONFIGURE_VARS += \
